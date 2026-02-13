@@ -1,6 +1,7 @@
 import {Prop, Schema, SchemaFactory} from '@nestjs/mongoose';
 import mongoose, { HydratedDocument } from 'mongoose';
 import { Driver } from 'src/drivers/entities/driver.entity';
+import { Drivers } from './drivers.schema';
 
 
 @Schema({ timestamps:true}) // crea createdAt y updatedAt automaticamente
@@ -16,18 +17,18 @@ export class Orders{
     address: string
 
     @Prop({ required:true})
-    size: number;
+    size: string;
 
     @Prop({ required: true})
     status: string; //Pendiente, en camino, entregado
 
-    @Prop({ required: true})
+    @Prop({ required: true, type: {lat: Number, lng: Number}, _id: false})
     location: {lat: number , lng: number};
     
-    @Prop({ required: true})
+    @Prop({ required: false})
     deliveryOrder: number;
     
-    @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'Driver'})
+    @Prop({ required: true, type: mongoose.Schema.Types.ObjectId, ref: 'Drivers'})
     driver: Driver;
 
 }

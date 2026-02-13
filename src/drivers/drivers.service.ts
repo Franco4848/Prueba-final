@@ -1,26 +1,44 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectModel } from '@nestjs/mongoose';
+import { Model } from 'mongoose';
+import {Drivers} from '../schemas/drivers.schema';
 import { CreateDriverDto } from './dto/create-driver.dto';
 import { UpdateDriverDto } from './dto/update-driver.dto';
 
 @Injectable()
 export class DriversService {
-  create(createDriverDto: CreateDriverDto) {
-    return 'This action adds a new driver';
+  
+  constructor(@InjectModel(Drivers.name) private driverModel: Model<Drivers>){}
+
+
+
+  async create(createDriverDto: CreateDriverDto) {
+    const newDriver = await this.driverModel.create(createDriverDto)
+    return newDriver;
   }
 
-  findAll() {
-    return `This action returns all drivers`;
+  async findAll() {
+    return this.driverModel.find();
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} driver`;
+  findOne(id: string) {
+      return this.driverModel.findById(id);
+    }
+
+  
+
+  async update(id: string, updateDriverDto: UpdateDriverDto) {
+    const updateDriver = await this.driverModel.findByIdAndUpdate(id, updateDriverDto, {new:true});
+    if(!updateDriverDto){
+      throw new NotFoundException(`Driver ID ${id} no encontrado`)
+    }
+    return updateDriver
+
   }
 
-  update(id: number, updateDriverDto: UpdateDriverDto) {
-    return `This action updates a #${id} driver`;
-  }
-
-  remove(id: number) {
+  remove(id: string) {
+    this.driverModel.findByIdAndDelete(id);
+    console.log(this.driverModel.find());
     return `This action removes a #${id} driver`;
   }
 }

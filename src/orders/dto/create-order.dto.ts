@@ -3,8 +3,11 @@ import { IsNotEmpty, IsNumber, IsString, ValidateNested } from 'class-validator'
 
 class LocationDto{
     @IsNumber()
+    @IsNotEmpty()
     lat: number;
+    
     @IsNumber()
+    @IsNotEmpty()
     lng: number;
 }
 
@@ -34,6 +37,9 @@ export class CreateOrderDto {
     @Type(()=> LocationDto)
     @IsNotEmpty()
     location: LocationDto;
+
+    @IsNumber()
+    deliveryOrder?: number;
 
     @IsString()
     @IsNotEmpty()
